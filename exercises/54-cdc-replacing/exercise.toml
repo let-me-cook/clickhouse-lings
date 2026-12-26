@@ -1,0 +1,25 @@
+title = "Apply a change feed with inserts, updates and deletes"
+objective = "5.2"
+difficulty = 3
+task = '''
+`ex54.cdc_events` is a change-data-capture feed from an operational database. Each event has
+an operation code `op` ('I' insert, 'U' update, 'D' delete), the account `id`, `name`,
+`balance`, and a monotonically increasing log sequence number `lsn` (higher means later).
+The events are stored in arbitrary order, and an account may be deleted and later inserted again.
+
+Create the table `ex54.accounts` using the ReplacingMergeTree engine, with columns `id`
+(UInt32), `name` (String), `balance` (Decimal(12, 2)) and any additional columns you need,
+and load the whole feed into it. Reading it with `FINAL` must return exactly the accounts that
+currently exist (deleted accounts must not appear) with their latest name and balance.
+'''
+hints = [
+  '''
+The engine can be told which column orders versions, and it can also be told which rows represent a deletion. Both are extra engine parameters.
+''',
+  '''
+ReplacingMergeTree(version_column, is_deleted_column): the second column must be UInt8, with 1 marking a delete. Derive it from op while inserting. Reading with FINAL hides rows marked as deleted.
+''',
+  '''
+ReplacingMergeTree with is_deleted: https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree
+''',
+]

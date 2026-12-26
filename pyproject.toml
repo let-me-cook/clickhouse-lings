@@ -1,0 +1,18 @@
+# Only used to put a `lings` command on PATH:  py -m pip install -e .
+# The runner itself needs nothing beyond the Python standard library (3.11+).
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clickhouse-lings"
+version = "1.1.0"
+description = "Rustlings-style practice for the ClickHouse Certified Developer exam"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+lings = "chlings.main:run"
+
+[tool.setuptools]
+packages = ["chlings"]

@@ -1,0 +1,22 @@
+title = "Taxi trips per quarter hour"
+objective = "3.2"
+difficulty = 2
+task = '''
+For the day 2009-03-14 in lings_data.nyc_taxi (by pickup_datetime), report activity in
+15-minute buckets.
+
+Create a view `ex32.answer` with columns `bucket` (DateTime, the start of the 15-minute
+interval), `trips` (number of trips picked up in it) and `avg_fare` (average fare_amount as a
+Float64 rounded to 2 decimals). Only buckets that have trips need to appear. Order by bucket.
+'''
+hints = [
+  '''
+Each pickup time has to be mapped to the start of its quarter hour before you can group.
+''',
+  '''
+There are functions that truncate a timestamp to an arbitrary interval, not only to the hour or day.
+''',
+  '''
+Date and time functions: https://clickhouse.com/docs/sql-reference/functions/date-time-functions
+''',
+]

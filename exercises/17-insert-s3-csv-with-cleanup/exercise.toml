@@ -1,0 +1,27 @@
+title = "Load and clean a quirky CSV from S3"
+objective = "2.2"
+difficulty = 3
+task = '''
+South Dakota's operating budget is at
+https://learn-clickhouse.s3.us-east-2.amazonaws.com/operating_budget.csv
+It has a header row but uses `~` as the field separator. Load every row into the existing
+table `ex17.operating_budget`, with these fixes:
+
+  - approved_amount and recommended_amount sometimes hold `n/a`: store those as 0
+  - the source `program` column looks like `INVESTMENT OF STATE FUNDS (3210)`: store the
+    name without the code (and without trailing spaces) in `program`, and the code alone
+    (e.g. `3210`, as text) in `program_code`
+
+All other columns map one-to-one by name.
+'''
+hints = [
+  '''
+Preview the file with SELECT * FROM s3(...) LIMIT 5 and pass the delimiter as a format setting (format_csv_delimiter).
+''',
+  '''
+Read everything as String to get round inference problems: give s3() an explicit structure, or turn off inference with schema_inference_make_columns_nullable / hints. toUInt32OrZero, splitByChar, trimBoth and extract are useful.
+''',
+  '''
+CSV format settings and the s3 function: https://clickhouse.com/docs/interfaces/formats/CSV and https://clickhouse.com/docs/sql-reference/table-functions/s3
+''',
+]

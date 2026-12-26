@@ -1,0 +1,22 @@
+title = "Load a small lookup CSV from S3"
+objective = "2.2"
+difficulty = 1
+task = '''
+NYC's taxi zone lookup is at
+https://datasets-documentation.s3.eu-west-3.amazonaws.com/nyc-taxi/clickhouse-academy/taxi_zone_lookup.csv
+
+Load it into the existing table `ex18.zones` (id, borough, zone). The file's first line
+is a header: make sure it does not end up as a data row, and that every real zone is
+loaded.
+'''
+hints = [
+  '''
+Look at the first rows with SELECT * FROM s3('<url>') LIMIT 3. Did ClickHouse recognise the header line?
+''',
+  '''
+When every column is text, header detection can't tell the header from data. Name the format explicitly so the first line is always treated as column names.
+''',
+  '''
+CSVWithNames and friends: https://clickhouse.com/docs/interfaces/formats/CSVWithNames
+''',
+]

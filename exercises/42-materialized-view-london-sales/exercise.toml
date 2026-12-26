@@ -1,0 +1,28 @@
+title = "Materialized view that filters and copies new rows"
+objective = "4.1"
+difficulty = 2
+task = '''
+`ex42.sales` holds UK property sales from 2018 to 2023. A reporting team only cares about
+London and wants a small, fast table of just those sales.
+
+Create a MergeTree table `ex42.london_sales` with the columns date, price, district, street
+and type (same types as in `ex42.sales`), ordered by district then date. Then create a
+materialized view named `ex42.london_sales_mv` that writes into it, so that every future
+insert into `ex42.sales` with town = 'LONDON' (and only those rows) also lands in
+`ex42.london_sales`.
+
+The existing London rows must be in `ex42.london_sales` too: after you are done it should
+contain every London sale currently in `ex42.sales`. The checker also inserts a few test rows
+into `ex42.sales` to see the view react (it removes them again afterwards).
+'''
+hints = [
+  '''
+A materialized view in ClickHouse is an insert trigger: it only sees rows inserted after it was created. What does that mean for the rows that are already there?
+''',
+  '''
+Create the destination table first, then CREATE MATERIALIZED VIEW ... TO <table> AS SELECT ... FROM <source> WHERE ...; load history with a separate INSERT ... SELECT.
+''',
+  '''
+Incremental materialized views, including the TO clause: https://clickhouse.com/docs/materialized-view/incremental-materialized-view
+''',
+]

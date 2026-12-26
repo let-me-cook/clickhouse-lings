@@ -1,0 +1,25 @@
+title = "Current cart state from collapsing rows"
+objective = "5.3"
+difficulty = 2
+task = '''
+`ex57.carts` is a CollapsingMergeTree table (sign column `sign`) recording shopping-cart
+states over time with columns user_id, item_count, cart_value and sign. A cart change is recorded
+as a cancel row (sign = -1, repeating the old values) plus a new state row (sign = 1), and a
+checkout is recorded by a cancel row alone. Background merges are switched off for this table,
+so the rows have not collapsed yet.
+
+Create the view `ex57.answer` with columns `user_id`, `item_count` and `cart_value` showing
+the current cart of every user who still has one. Users whose cart has been fully cancelled
+must not appear. The view must give correct results on the unmerged data.
+'''
+hints = [
+  '''
+Rows that have not been merged yet still sit in the table: you have to account for the sign when you read.
+''',
+  '''
+Multiply each measure by sign and sum per user, then drop users whose sum(sign) is zero (HAVING). FINAL is an alternative, but aggregating with sign scales better.
+''',
+  '''
+Querying CollapsingMergeTree: https://clickhouse.com/docs/engines/table-engines/mergetree-family/collapsingmergetree
+''',
+]

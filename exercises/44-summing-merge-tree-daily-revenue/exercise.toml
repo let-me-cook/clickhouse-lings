@@ -1,0 +1,28 @@
+title = "Pre-aggregate with SummingMergeTree"
+objective = "4.2"
+difficulty = 2
+task = '''
+`ex44.trips` holds January 2009 taxi trips. A dashboard keeps asking for the number of trips
+and the revenue (sum of total_amount) per pickup zone and day, so you want that
+pre-aggregated.
+
+Create `ex44.daily_zone_revenue` with the columns day (a Date), pickup_location_id, trips and
+revenue, using the SummingMergeTree engine, so that rows for the same day and zone are
+summed. Keep it up to date with a materialized view on `ex44.trips`, and fill it with the
+trips that are already there.
+
+Remember that a SummingMergeTree may hold several unmerged rows for the same key, so the
+checker aggregates your table itself (sum per day and zone) before comparing with
+`ex44.trips`. It also inserts a few test trips to check the view (and removes them again).
+'''
+hints = [
+  '''
+Think about what the key of the summing table is, and which columns get summed. The view's SELECT should produce one row per input row group, not necessarily a finished total.
+''',
+  '''
+The ORDER BY of the summing table is the key that rows are summed by; the numeric columns outside it get added up. The view can pre-aggregate each inserted block with GROUP BY (toDate, count, sum). Existing trips need a one-off INSERT ... SELECT.
+''',
+  '''
+SummingMergeTree: https://clickhouse.com/docs/engines/table-engines/mergetree-family/summingmergetree
+''',
+]

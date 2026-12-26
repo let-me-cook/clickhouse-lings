@@ -1,0 +1,20 @@
+title = "Copy one month into a daily-partitioned table"
+objective = "2.5"
+difficulty = 2
+task = '''
+Create a MergeTree table `ex26.trips_feb` with exactly the same columns as
+`lings_data.nyc_taxi`, partitioned by the calendar day of pickup_datetime, and fill it with
+all trips picked up in February 2009 (and only those). When you're done, every day of
+February 2009 should be its own partition.
+'''
+hints = [
+  '''
+CREATE TABLE new AS existing copies the column list; you can still give a different ENGINE clause with its own PARTITION BY.
+''',
+  '''
+Partition by an expression of pickup_datetime that gives one value per calendar day. Check system.parts to count active partitions.
+''',
+  '''
+Custom partitioning keys: https://clickhouse.com/docs/engines/table-engines/mergetree-family/custom-partitioning-key
+''',
+]

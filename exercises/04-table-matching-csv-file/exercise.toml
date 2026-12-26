@@ -1,0 +1,25 @@
+title = "Create a table that matches a CSV file, then load it"
+objective = "1.2"
+difficulty = 2
+task = '''
+A supplier sent a product catalogue as a CSV file with a header row. It is at
+`/var/lib/clickhouse/user_files/ex04/products.csv` inside the server container (the
+`file()` table function can read it as `file('ex04/products.csv')`).
+
+Create a MergeTree table `ex04.products` whose column names and column order exactly
+match the file's header, using appropriate, non-Nullable types: whole numbers as integers,
+money as a numeric type, true/false values as a boolean or UInt8, dates as a date type,
+and the product category (only a handful of distinct values) as a low-cardinality type.
+The primary key must start with product_id. Then load every row of the file into it.
+'''
+hints = [
+  '''
+Start by inspecting the file: DESCRIBE works on table functions too, and SELECT ... LIMIT 5 shows real values.
+''',
+  '''
+Schema inference makes everything Nullable by default. You can write the column list yourself and then INSERT INTO ... SELECT from the file (column names match, so SELECT * works).
+''',
+  '''
+file() table function and schema inference: https://clickhouse.com/docs/sql-reference/table-functions/file and https://clickhouse.com/docs/interfaces/schema-inference
+''',
+]

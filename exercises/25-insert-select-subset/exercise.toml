@@ -1,0 +1,19 @@
+title = "Copy a filtered subset into another table"
+objective = "2.5"
+difficulty = 1
+task = '''
+The table `ex25.london_recent` already exists. Fill it with every sale from
+`lings_data.uk_prices` in the town of LONDON dated 2020-01-01 or later, populating all of its
+columns from the matching source columns.
+'''
+hints = [
+  '''
+INSERT INTO <table> SELECT ... FROM <other table> WHERE ... copies data between tables.
+''',
+  '''
+List the columns in the SELECT in the same order as the target table's columns (see DESCRIBE ex25.london_recent), or name them in the INSERT.
+''',
+  '''
+INSERT INTO ... SELECT: https://clickhouse.com/docs/sql-reference/statements/insert-into#inserting-the-results-of-select
+''',
+]

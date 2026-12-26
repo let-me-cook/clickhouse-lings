@@ -1,0 +1,28 @@
+title = "Clean up raw property data while inserting"
+objective = "2.4"
+difficulty = 2
+task = '''
+`ex22.raw` holds 1 million property sales exactly as delivered: everything is text.
+Populate the existing typed table `ex22.sales` with every row of `ex22.raw`, transforming
+on the way in:
+
+  - id: strip the surrounding curly braces and store as a UUID
+  - price: number; date: keep only the date part
+  - postcode such as `AB1 2CD`: split at the space into postcode1 (`AB1`) and postcode2 (`2CD`);
+    an empty postcode gives two empty strings
+  - type letter: T = terraced, S = semi-detached, D = detached, F = flat, O = other
+  - is_new: Y = 1, N = 0
+  - duration letter: F = freehold, L = leasehold, U = unknown
+  - town: unchanged
+'''
+hints = [
+  '''
+Do it all in one INSERT INTO ex22.sales SELECT ... FROM ex22.raw. A WITH clause can hold the split postcode so you only compute it once.
+''',
+  '''
+Useful functions: replaceRegexpAll or trim(BOTH '{}' FROM ...), splitByChar, transform (or multiIf / a CASE), and comparison expressions like is_new = 'Y'.
+''',
+  '''
+String and type-conversion functions: https://clickhouse.com/docs/sql-reference/functions/string-functions and https://clickhouse.com/docs/sql-reference/functions/other-functions#transform
+''',
+]

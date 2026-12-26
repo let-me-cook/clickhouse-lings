@@ -1,0 +1,21 @@
+title = "Ten priciest sales in a county"
+objective = "3.1"
+difficulty = 1
+task = '''
+Create a view `ex28.answer` listing the 10 most expensive property sales recorded in
+GREATER LONDON during 2022 in lings_data.uk_prices.
+
+Columns: `date`, `price`, `street`, `town`. Most expensive first; if two sales have the same
+price, order them by date, then street, then town (all ascending).
+'''
+hints = [
+  '''
+Filter on county and on the year of the date, then sort and keep only the top rows.
+''',
+  '''
+ORDER BY accepts several keys with their own direction. A date range comparison is friendlier to the primary key than wrapping the column in a function.
+''',
+  '''
+SELECT clauses: https://clickhouse.com/docs/sql-reference/statements/select/order-by
+''',
+]

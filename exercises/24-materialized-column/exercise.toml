@@ -1,0 +1,23 @@
+title = "Compute a column automatically on insert"
+objective = "2.4"
+difficulty = 2
+task = '''
+`ex24.trips` holds taxi trips with pickup_datetime and dropoff_datetime. Add a column
+`trip_seconds` (UInt32) holding the trip duration in seconds (dropoff minus pickup).
+
+Requirements: ClickHouse computes it on every insert (loaders keep inserting only the
+original four columns and cannot supply it themselves), it is stored on disk rather than
+computed at query time, `SELECT *` keeps returning only the four original columns, and
+the rows already in the table get it stored too.
+'''
+hints = [
+  '''
+There are three kinds of computed column: DEFAULT, MATERIALIZED and ALIAS. Which one is stored, can't be inserted into, and is hidden from SELECT *?
+''',
+  '''
+ALTER TABLE ... ADD COLUMN ... only changes metadata for existing parts. A second ALTER forces existing data to be written to disk.
+''',
+  '''
+Column defaults and ALTER COLUMN: https://clickhouse.com/docs/sql-reference/statements/create/table#default_values and https://clickhouse.com/docs/sql-reference/statements/alter/column#materialize-column
+''',
+]

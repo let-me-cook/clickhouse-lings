@@ -1,0 +1,21 @@
+title = "Remove test accounts with a lightweight delete"
+objective = "5.1"
+difficulty = 1
+task = '''
+The table `ex51.customers` holds 100,000 customers. Some are internal test accounts: their
+email address ends with `@example.test` (look carefully: other addresses merely resemble it).
+
+Remove every test account from `ex51.customers` using a lightweight delete, and leave all
+other rows untouched. Do not drop or recreate the table.
+'''
+hints = [
+  '''
+There is a dedicated statement for removing rows that does not rewrite whole data parts immediately.
+''',
+  '''
+DELETE FROM <table> WHERE ... is the lightweight form. ALTER TABLE ... DELETE is the heavy one and will not be accepted. Beware of addresses such as user@example.test.org, which are not test accounts.
+''',
+  '''
+Lightweight deletes: https://clickhouse.com/docs/guides/developer/lightweight-delete
+''',
+]

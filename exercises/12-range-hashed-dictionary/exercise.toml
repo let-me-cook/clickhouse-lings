@@ -1,0 +1,26 @@
+title = "Time-ranged dictionary for exchange rates"
+objective = "1.5"
+difficulty = 3
+task = '''
+`ex12.fx_rates` holds weekly exchange rates to USD: each row gives a `currency_id`, a
+validity range `valid_from`..`valid_to` (inclusive dates) and `rate_to_usd`.
+`ex12.orders` holds 2024 orders in various currencies.
+
+Create a dictionary `ex12.fx_dict` that, given a currency_id and a date, returns the rate
+valid on that date. Then create a view `ex12.answer` that converts every order to USD at the
+rate valid on its order_date, with one row per order month and currency: `month` (Date,
+first day of month), `currency_id`, `orders` (count) and `usd_total` (sum of
+amount × rate, rounded to 2 decimals, Float64). Order by month, then currency_id.
+'''
+hints = [
+  '''
+There is a dictionary layout made for 'value valid between two dates'. It needs a RANGE(MIN ... MAX ...) clause.
+''',
+  '''
+With that layout, dictGet takes an extra argument: dictGet('ex12.fx_dict', 'rate_to_usd', currency_id, order_date).
+''',
+  '''
+Dictionary layouts, including range_hashed: https://clickhouse.com/docs/sql-reference/dictionaries#range_hashed
+''',
+]
+cloud_note = "if you are not logged in as the `default` user, a dictionary that reads a ClickHouse table needs a user and password in its SOURCE."

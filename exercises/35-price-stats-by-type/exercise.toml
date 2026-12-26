@@ -1,0 +1,21 @@
+title = "Price statistics per property type"
+objective = "3.3"
+difficulty = 1
+task = '''
+For the sales dated in 2023 in lings_data.uk_prices, summarise each property type.
+
+Create a view `ex35.answer` with columns `type`, `sales` (count), `min_price`, `max_price` and
+`avg_price` (average rounded to 2 decimals). Order by type name ascending (as text, not by
+the enum's numeric value).
+'''
+hints = [
+  '''
+One GROUP BY and a handful of aggregate functions are enough.
+''',
+  '''
+min, max, avg and count. Careful with ORDER BY on an Enum: it sorts by number unless you convert it to text.
+''',
+  '''
+Aggregate functions: https://clickhouse.com/docs/sql-reference/aggregate-functions
+''',
+]

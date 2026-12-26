@@ -1,0 +1,23 @@
+title = "Load a compressed TSV whose columns are in a different order"
+objective = "2.1"
+difficulty = 2
+task = '''
+An event log was exported as a gzip-compressed tab-separated file without a header:
+`/var/lib/clickhouse/user_files/ex14/events.tsv.gz`. Each line holds, in this order: ts, event_type,
+user_id, value.
+
+The table `ex14.events` already exists, but its columns are ordered differently and it has
+an extra `ingested_at` column that should take its default value. Load all rows of the
+file so that every value lands in the right column.
+'''
+hints = [
+  '''
+An INSERT can name the target columns explicitly. Columns you leave out get their DEFAULT.
+''',
+  '''
+INSERT INTO t (col_a, col_b, ...) FROM INFILE '...' FORMAT TabSeparated. clickhouse-client detects .gz automatically, or you can add a COMPRESSION clause.
+''',
+  '''
+INSERT ... FROM INFILE with compression: https://clickhouse.com/docs/sql-reference/statements/insert-into#inserting-data-from-a-file
+''',
+]

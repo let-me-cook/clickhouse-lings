@@ -1,0 +1,23 @@
+title = "New database, then move a table into it"
+objective = "1.1"
+difficulty = 2
+database = "ex02_staging"
+databases = ["ex02_staging", "ex02_archive"]
+task = '''
+The table `ex02_staging.orders_2023` (1,000 rows) is finished and should be archived.
+Create a new database `ex02_archive` and move the table into it so that it becomes
+`ex02_archive.orders_2023`. Move it rather than copy it: the result must be the very
+same table (same UUID, same data parts), and it must no longer exist in `ex02_staging`.
+Leave the other tables in `ex02_staging` alone.
+'''
+hints = [
+  '''
+Moving a table between databases in the same server is a metadata-only operation in ClickHouse; no INSERT is needed.
+''',
+  '''
+Look at the statement that renames tables: a 'new name' can include a different database.
+''',
+  '''
+RENAME statement: https://clickhouse.com/docs/sql-reference/statements/rename
+''',
+]

@@ -1,0 +1,22 @@
+title = "Domains behind checkout traffic"
+objective = "3.2"
+difficulty = 2
+task = '''
+The table `ex33.web_logs` holds raw request URLs. A request is a checkout request when the PATH
+part of its URL contains `/checkout` (text in the query string, after the `?`, does not count).
+
+Create a view `ex33.answer` with columns `domain` (the host name of the URL without a leading
+`www.`) and `hits` (number of checkout requests with status 200 for that domain). Show the 5
+domains with the most hits, highest first, ties broken by domain ascending.
+'''
+hints = [
+  '''
+Don't pick the URL apart with substring arithmetic: there are functions that extract the host and the path.
+''',
+  '''
+One of the host functions already drops a leading www. Apply the path function before searching for the fragment.
+''',
+  '''
+Functions for working with URLs: https://clickhouse.com/docs/sql-reference/functions/url-functions
+''',
+]

@@ -1,0 +1,26 @@
+title = "Aggregate projection for a dashboard query"
+objective = "4.3"
+difficulty = 3
+task = '''
+`ex48.trips` holds taxi trips from January to March 2009, sorted by pickup_datetime. The
+dashboard query is:
+
+    SELECT pickup_location_id, count(),
+           sum(total_amount), avg(trip_distance)
+    FROM ex48.trips GROUP BY pickup_location_id
+
+Today it scans every row. Add a projection so that this query is served from the projection
+and reads at most 2% of the table's rows. The projection must also cover the data that is
+already in the table, and the table's sorting key must stay unchanged.
+'''
+hints = [
+  '''
+A projection that merely re-sorts the rows would still have to read all of them for this query. What would make the work disappear at query time?
+''',
+  '''
+Pre-aggregate: a projection with a GROUP BY pickup_location_id holding the same aggregates the query uses. After ADD PROJECTION, existing parts need MATERIALIZE PROJECTION.
+''',
+  '''
+ALTER TABLE ... PROJECTION: https://clickhouse.com/docs/sql-reference/statements/alter/projection
+''',
+]

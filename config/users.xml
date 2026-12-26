@@ -1,0 +1,19 @@
+<clickhouse>
+    <profiles>
+        <default>
+            <!-- Exam tasks often rely on these; keep defaults close to ClickHouse Cloud. -->
+            <max_memory_usage>2500000000</max_memory_usage>
+            <max_threads>4</max_threads>
+            <date_time_input_format>best_effort</date_time_input_format>
+            <!-- ClickHouse 26.x blocks s3('https://public-bucket/...') without NOSIGN unless this
+                 is on. The container has no AWS credentials, so enabling it only restores the
+                 Cloud/exam behaviour where plain s3() on public buckets just works. -->
+            <s3_allow_server_credentials_in_user_queries>1</s3_allow_server_credentials_in_user_queries>
+        </default>
+    </profiles>
+    <users>
+        <default>
+            <access_management>1</access_management>
+        </default>
+    </users>
+</clickhouse>

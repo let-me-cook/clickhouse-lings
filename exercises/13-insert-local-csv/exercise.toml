@@ -1,0 +1,19 @@
+title = "Load a local CSV file"
+objective = "2.1"
+difficulty = 1
+task = '''
+A CRM export with a header row is at `/var/lib/clickhouse/user_files/ex13/customers.csv` in the
+container where clickhouse-client runs. The table `ex13.customers` already exists with
+matching columns. Load every row of the file into it.
+'''
+hints = [
+  '''
+clickhouse-client can read a file from the machine it runs on and send it with an INSERT. You don't need to create a table or use a table function.
+''',
+  '''
+Look at the FROM INFILE clause of INSERT, together with a FORMAT that understands a header row.
+''',
+  '''
+Inserting local files: https://clickhouse.com/docs/integrations/data-ingestion/insert-local-files
+''',
+]

@@ -1,0 +1,22 @@
+title = "Erase the orders of customers who requested deletion"
+objective = "5.1"
+difficulty = 2
+task = '''
+`ex52.orders` holds about 2 million orders. The table `ex52.gdpr_requests` lists the
+customer ids (`customer_id`) that have asked for their data to be erased.
+
+Delete every order belonging to a customer listed in `ex52.gdpr_requests`, using a
+lightweight delete. All other orders, and the `gdpr_requests` table itself, must stay
+unchanged.
+'''
+hints = [
+  '''
+The rows to delete are defined by membership in another table, so the delete condition needs a subquery.
+''',
+  '''
+The lightweight DELETE FROM statement accepts any WHERE condition, including IN with a subquery on another table. ALTER TABLE ... DELETE is the heavy form and will not be accepted.
+''',
+  '''
+Lightweight deletes: https://clickhouse.com/docs/guides/developer/lightweight-delete
+''',
+]

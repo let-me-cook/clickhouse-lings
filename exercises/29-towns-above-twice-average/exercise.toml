@@ -1,0 +1,23 @@
+title = "Towns well above the national average"
+objective = "3.1"
+difficulty = 2
+task = '''
+Using the sales dated in 2022 in lings_data.uk_prices, find the towns whose average sale price
+was more than twice the national average sale price for 2022, considering only towns with at
+least 100 sales in 2022.
+
+Create a view `ex29.answer` with columns `town`, `sales` (number of 2022 sales) and
+`avg_price` (the town's 2022 average price rounded to a whole number). Order by avg_price
+descending, then town.
+'''
+hints = [
+  '''
+You need two averages: one per town and one over everything. Both come from 2022 data only.
+''',
+  '''
+A scalar subquery can supply the national average inside HAVING. Filter on the sales count in the same HAVING.
+''',
+  '''
+HAVING clause: https://clickhouse.com/docs/sql-reference/statements/select/having
+''',
+]

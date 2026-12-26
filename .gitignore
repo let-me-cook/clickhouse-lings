@@ -1,0 +1,10 @@
+.lings/
+__pycache__/
+*.pyc
+vendor/
+data/snapshot/*.native.zst
+*.egg-info/
+build/
+# personal notes and settings
+CLAUDE.md
+.claude/

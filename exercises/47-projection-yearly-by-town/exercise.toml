@@ -1,0 +1,26 @@
+title = "Speed up a query with a projection"
+objective = "4.3"
+difficulty = 2
+task = '''
+`ex47.sales` (UK property sales since 2010) is sorted by (postcode1, postcode2, date). A
+report runs this query all the time, always with a different town:
+
+    SELECT toYear(date) AS y, count(), avg(price)
+    FROM ex47.sales WHERE town = 'LIVERPOOL' GROUP BY y
+
+Because town is not in the sorting key, it reads the whole table. Add a projection to
+`ex47.sales` so the query is answered from it and reads at most 3% of the table's rows,
+and make sure the projection also covers the rows that are already in the table. Do not
+change the table's sorting key.
+'''
+hints = [
+  '''
+You cannot change the sorting key of an existing table, but a projection is a hidden second copy of (part of) the data with its own order or pre-aggregation.
+''',
+  '''
+An aggregating projection: SELECT the grouping columns (including town) plus the aggregates; ALTER TABLE ... ADD PROJECTION, then MATERIALIZE PROJECTION for existing parts (wait for the mutation).
+''',
+  '''
+Projections: https://clickhouse.com/docs/data-modeling/projections
+''',
+]

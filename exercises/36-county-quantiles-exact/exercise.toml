@@ -1,0 +1,23 @@
+title = "Exact quantiles per county"
+objective = "3.3"
+difficulty = 2
+task = '''
+For the sales dated in 2023 in lings_data.uk_prices, consider the counties that have at least
+1000 sales in that year.
+
+Create a view `ex36.answer` with columns `county`, `sales`, `towns` (exact number of distinct
+towns), `median_price` and `p90_price` (the median and the 90th percentile of price, computed
+exactly rather than approximated). Show the 15 counties with the highest p90_price, ties by
+county name ascending.
+'''
+hints = [
+  '''
+Approximate aggregates are the default for quantiles and distinct counts; the task wants the exact versions.
+''',
+  '''
+Look for uniqExact and quantileExact (parametric: quantileExact(0.9)(x)). Filter counties with HAVING.
+''',
+  '''
+Quantile functions: https://clickhouse.com/docs/sql-reference/aggregate-functions/reference/quantileexact
+''',
+]

@@ -1,0 +1,21 @@
+title = "Sales by day of the week"
+objective = "3.2"
+difficulty = 2
+task = '''
+For the sales dated in 2023 in lings_data.uk_prices, build a profile by day of the week.
+
+Create a view `ex34.answer` with columns `weekday_num` (1 = Monday ... 7 = Sunday), `weekday_name`
+(English full name such as 'Monday'), `sales` (number of sales) and `pct_new` (percentage of those
+sales with is_new = 1, rounded to 2 decimals). Order by weekday_num.
+'''
+hints = [
+  '''
+There is a function returning the weekday number, and a way to format a date as a day name.
+''',
+  '''
+toDayOfWeek returns 1 for Monday by default. formatDateTime has a specifier for the full weekday name. countIf helps with the percentage.
+''',
+  '''
+Date and time functions: https://clickhouse.com/docs/sql-reference/functions/date-time-functions
+''',
+]

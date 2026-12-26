@@ -1,0 +1,24 @@
+title = "Current stock per warehouse despite unmerged duplicates"
+objective = "5.2"
+difficulty = 2
+task = '''
+`ex55.inventory` is a ReplacingMergeTree table keyed by (warehouse, sku) with a `version`
+column. Stock counts were loaded in several batches, so many (warehouse, sku) pairs
+currently exist in more than one version, and background merges are switched off for this
+table, so the duplicates are still physically present. A higher `version` is newer.
+
+Create the view `ex55.answer` with columns `warehouse` and `total_qty` giving the current total
+quantity (`qty`) per warehouse, counting only the latest version of each sku. The view must
+stay correct when new versions arrive.
+'''
+hints = [
+  '''
+Deduplication in this engine is eventual: until a merge happens, you must resolve duplicates at query time.
+''',
+  '''
+The FINAL modifier deduplicates while reading. Alternatively, argMax(qty, version) per (warehouse, sku) picks the newest value; aggregate per warehouse on top of that.
+''',
+  '''
+Querying a ReplacingMergeTree: https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree
+''',
+]

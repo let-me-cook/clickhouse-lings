@@ -1,0 +1,21 @@
+title = "Monthly sales and average price"
+objective = "3.4"
+difficulty = 1
+task = '''
+Create a view `ex38.answer` that reports, for every calendar month from January 2019 through
+December 2021, the number of sales and the average price in lings_data.uk_prices.
+
+Columns: `month` (Date, first day of the month), `sales`, and `avg_price` (rounded to 2
+decimals). Order by month.
+'''
+hints = [
+  '''
+You need to group by a value derived from the date, not by the date itself.
+''',
+  '''
+A function that truncates a date to the start of its month gives you a natural key.
+''',
+  '''
+Date and time functions: https://clickhouse.com/docs/sql-reference/functions/date-time-functions
+''',
+]

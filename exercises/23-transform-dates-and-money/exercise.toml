@@ -1,0 +1,23 @@
+title = "Parse European dates and currency strings on insert"
+objective = "2.4"
+difficulty = 2
+task = '''
+A payments export is at `/var/lib/clickhouse/user_files/ex23/payments.csv` (CSV with header: payment_id, paid_at,
+amount, country). Its formats are awkward: paid_at looks like `31/12/2024 18:05`
+(day/month/year), amount looks like `$1,234.56`, and country names come in mixed case
+with stray spaces (` germany `).
+
+Load every row into the existing table `ex23.payments`, storing paid_at as a DateTime,
+amount as an exact decimal, and country trimmed and in UPPER CASE (`GERMANY`).
+'''
+hints = [
+  '''
+Read the file with all columns as String (give file() an explicit structure) and convert in the SELECT.
+''',
+  '''
+parseDateTime takes a format string (MySQL-style: %d/%m/%Y %H:%i). Remove '$' and ',' with replaceAll or replaceRegexpAll before converting to Decimal. trimBoth and upper handle the country.
+''',
+  '''
+Date/time parsing functions: https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#parsedatetime
+''',
+]

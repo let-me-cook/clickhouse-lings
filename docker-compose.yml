@@ -1,0 +1,33 @@
+# clickhouse-lings: single-node ClickHouse for exam practice.
+# Data lives in the named volume `clickhouse-lings-data` (not a bind mount),
+# so it is fast and free of permission issues under WSL2.
+name: clickhouse-lings
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.11
+    container_name: clickhouse-lings
+    hostname: clickhouse-lings
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"   # keep the passwordless `default` user (local practice only)
+    ports:
+      - "127.0.0.1:8123:8123"   # HTTP (localhost only)
+      - "127.0.0.1:9000:9000"   # native protocol (localhost only)
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./config/server.xml:/etc/clickhouse-server/config.d/lings.xml:ro
+      - ./config/users.xml:/etc/clickhouse-server/users.d/lings.xml:ro
+      - ./data/snapshot:/snapshot:ro   # optional local copy of lings_data
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    mem_limit: 8g
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  clickhouse-data:
+    name: clickhouse-lings-data

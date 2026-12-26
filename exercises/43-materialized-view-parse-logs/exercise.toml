@@ -1,0 +1,31 @@
+title = "Materialized view that parses raw log lines"
+objective = "4.1"
+difficulty = 2
+task = '''
+Web servers ship their access logs into `ex43.raw_logs`, a table with a single String
+column `line`. A line looks like this:
+
+    2024-05-01T12:00:01Z GET /api/users/42 200 532ms
+
+that is: UTC timestamp, HTTP method, path, status code and duration, separated by single
+spaces. `ex43.requests` already exists with typed columns (ts, method, path, status,
+duration_ms; `DESCRIBE` it to see the types).
+
+Make sure `ex43.requests` is filled from `ex43.raw_logs`, both for the lines already in the
+table and for every line inserted from now on, with each part of the line in its proper
+column (path is the third field exactly as written, including any `?query` part;
+duration_ms without the unit). The checker compares your table with its own parse
+of the raw lines and also inserts a few new lines to test the live behaviour (it removes them
+again afterwards).
+'''
+hints = [
+  '''
+The raw table keeps the text as is; the typed table needs the parsed parts. What runs automatically on every insert into raw_logs?
+''',
+  '''
+Split the line on spaces (splitByChar, or extract with a regex), convert with parseDateTimeBestEffort / toUInt16 / toUInt32OrZero, and don't forget the rows already present.
+''',
+  '''
+Materialized views as insert-time transformation: https://clickhouse.com/docs/materialized-view/incremental-materialized-view
+''',
+]

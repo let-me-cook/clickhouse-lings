@@ -1,0 +1,22 @@
+title = "Create a database with a comment"
+objective = "1.1"
+difficulty = 1
+database = "ex01_marketing"
+databases = ["ex01_marketing"]
+task = '''
+Your team wants its own space for marketing analytics. Create a database named
+`ex01_marketing` that uses ClickHouse's default modern database engine (Atomic) and
+carries the comment `Marketing analytics sandbox`. It does not need any tables yet.
+'''
+hints = [
+  '''
+Databases accept more than just a name: look at the optional clauses of the statement that creates one.
+''',
+  '''
+You can verify your work in system.databases, which has `engine` and `comment` columns.
+''',
+  '''
+CREATE DATABASE syntax: https://clickhouse.com/docs/sql-reference/statements/create/database
+''',
+]
+cloud_note = "Cloud replaces the database engine with its own (system.databases shows Shared). That is accepted."

@@ -1,0 +1,27 @@
+title = "Primary key column order and cardinality"
+objective = "1.4"
+difficulty = 3
+task = '''
+A taxi dashboard runs three kinds of queries against trip data, all equally often:
+
+  1. WHERE payment_type = 3
+  2. WHERE payment_type = 1 AND pickup_location_id = 132
+  3. WHERE pickup_location_id = 132
+
+Create a MergeTree table `ex08.trips` with the columns of `lings_data.nyc_taxi`
+containing all of its rows, with a primary key that serves all three patterns well.
+The checker runs one query of each kind (summing total_amount) and requires the total rows
+read across the three to be at most 12% of the table size, without projections or
+skipping indexes.
+'''
+hints = [
+  '''
+Run each query against a couple of candidate keys and compare 'rows read' in the client footer, or use EXPLAIN indexes = 1. (count() alone can be answered from the index, so test with sum(total_amount).)
+''',
+  '''
+Filtering on the second key column can still skip granules ('generic exclusion search'), but only works well when the first column has low cardinality. Check uniq() of each column.
+''',
+  '''
+How key column order affects filtering: https://clickhouse.com/docs/guides/best-practices/sparse-primary-indexes
+''',
+]

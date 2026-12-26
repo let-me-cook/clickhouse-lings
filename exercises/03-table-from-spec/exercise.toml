@@ -1,0 +1,29 @@
+title = "Create a table from a specification"
+objective = "1.2"
+difficulty = 1
+task = '''
+Create a MergeTree table `ex03.page_views` for web analytics with exactly these columns:
+
+  - event_time: timestamp with millisecond precision, stored in the UTC time zone
+  - user_id: unsigned 64-bit integer
+  - session_id: a UUID
+  - url: string
+  - referrer: string that may be missing (NULL)
+  - country_code: ISO country code, always exactly two characters, stored fixed-width
+  - duration_ms: unsigned 32-bit integer
+  - tags: a list of strings
+
+Rows must be sorted on disk by user_id, then event_time, and the table must be
+partitioned by calendar month of event_time. You do not need to insert any data.
+'''
+hints = [
+  '''
+Every requirement maps to one clause or one type. Timestamps with sub-second precision and a time zone have their own type with two parameters.
+''',
+  '''
+Fixed-width strings, nullable values and lists each have a dedicated type. Sorting order is ORDER BY; partitioning is PARTITION BY with a function of event_time.
+''',
+  '''
+CREATE TABLE and data types: https://clickhouse.com/docs/sql-reference/statements/create/table and https://clickhouse.com/docs/sql-reference/data-types
+''',
+]

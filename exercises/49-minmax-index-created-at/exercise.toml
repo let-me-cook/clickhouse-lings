@@ -1,0 +1,27 @@
+title = "Minmax skipping index on a correlated column"
+objective = "4.4"
+difficulty = 2
+task = '''
+`ex49.orders` holds 10 million orders, sorted by order_id. Order ids are assigned in
+sequence, so created_at grows with order_id, give or take a few hours (orders are
+timestamped when they are submitted, not when they are numbered). The most common query is:
+
+    SELECT count(), sum(amount) FROM ex49.orders
+    WHERE created_at >= '2023-02-10 00:00:00'
+      AND created_at < '2023-02-11 00:00:00'
+
+It currently scans the whole table. Add a skipping index of type minmax on created_at so
+this query reads at most 8% of the table's rows, and make sure the index also covers the rows
+already in the table. The sorting key must not change, and no projection is allowed.
+'''
+hints = [
+  '''
+created_at is not in the sorting key, but it is loosely correlated with it. Which kind of skipping index exploits values that are clustered within blocks of rows?
+''',
+  '''
+ALTER TABLE ... ADD INDEX name <expr> TYPE minmax GRANULARITY n, then MATERIALIZE INDEX name for existing parts (and wait for the mutation).
+''',
+  '''
+Data skipping indexes: https://clickhouse.com/docs/optimize/skipping-indexes
+''',
+]

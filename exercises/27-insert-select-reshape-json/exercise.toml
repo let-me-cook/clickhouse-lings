@@ -1,0 +1,22 @@
+title = "Migrate rows into a new schema"
+objective = "2.5"
+difficulty = 2
+task = '''
+Events used to be stored in `ex27.events_v1` with a text timestamp and a JSON `payload`
+string such as `{"user": 4711, "action": "click", "meta": {...}}`. The new table
+`ex27.events_v2` (already created) stores the user and action as real columns.
+
+Copy every row from events_v1 into events_v2: keep `id`, convert `ts` to a DateTime, and
+take `user_id` and `action` from the payload.
+'''
+hints = [
+  '''
+INSERT INTO ex27.events_v2 SELECT ... FROM ex27.events_v1, with a conversion for each target column.
+''',
+  '''
+The JSONExtract* family (JSONExtractUInt, JSONExtractString, ...) pulls typed values out of a JSON string by key.
+''',
+  '''
+JSON functions: https://clickhouse.com/docs/sql-reference/functions/json-functions
+''',
+]

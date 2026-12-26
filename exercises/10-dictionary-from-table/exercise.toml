@@ -1,0 +1,26 @@
+title = "Dictionary over a lookup table"
+objective = "1.5"
+difficulty = 2
+task = '''
+`ex10.zones` maps NYC taxi zone ids to a borough and zone name, and `ex10.trips` holds
+one month of trips. Create a dictionary `ex10.zone_dict` keyed by `id`, with attributes
+`borough` and `zone`, loaded from `ex10.zones`, and refreshed by ClickHouse at a random
+point between every 5 and every 60 minutes.
+
+Then create a view `ex10.answer` that uses the dictionary (no JOIN with ex10.zones) to
+return, for each pickup borough, the number of trips in ex10.trips. Columns: `borough`,
+`trips`, ordered by trips descending. Trips whose pickup id is not in the dictionary
+count under an empty-string borough.
+'''
+hints = [
+  '''
+A dictionary needs a structure (key + attributes), a SOURCE, a LAYOUT and a LIFETIME. LIFETIME accepts a MIN/MAX range in seconds.
+''',
+  '''
+For small, dense integer keys the FLAT or HASHED layout works. In the view, call dictGet('ex10.zone_dict', 'borough', pickup_location_id) and group by it.
+''',
+  '''
+CREATE DICTIONARY and dictGet: https://clickhouse.com/docs/sql-reference/statements/create/dictionary and https://clickhouse.com/docs/sql-reference/functions/ext-dict-functions
+''',
+]
+cloud_note = "if you are not logged in as the `default` user, a dictionary that reads a ClickHouse table needs a user and password in its SOURCE."

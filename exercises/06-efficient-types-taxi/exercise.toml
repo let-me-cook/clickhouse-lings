@@ -1,0 +1,30 @@
+title = "Fix an inferred schema (taxi trips)"
+objective = "1.3"
+difficulty = 2
+task = '''
+`ex06.trips_inferred` was created straight from schema inference on a Parquet file:
+everything is Nullable, timestamps carry microseconds, location ids are strings and money
+is Float64. Create `ex06.trips` with the same column names holding the same trips, using
+efficient types:
+
+  - no Nullable columns
+  - pickup_datetime, dropoff_datetime: second precision
+  - passenger_count, payment_type: 1-byte integers
+  - pickup_location_id, dropoff_location_id: integers of at most 2 bytes (ids go up to 265)
+  - vendor_id, ratecode_id: a 1-byte integer or a LowCardinality string
+  - fare_amount, tip_amount, total_amount: exact decimals with 2 digits after the point, at most 8 bytes
+  - trip_distance: a 2-decimal Decimal or Float32
+
+Copy all rows. The result must use at most 60% of the compressed bytes of the inferred table.
+'''
+hints = [
+  '''
+The source has no actual NULLs in these columns, so ifNull/assumeNotNull or plain casts in an INSERT ... SELECT work.
+''',
+  '''
+Decimal(P, 2) with P up to 9 uses 4 bytes and up to 18 uses 8 bytes. DateTime stores seconds in 4 bytes, compared with 8 bytes for DateTime64(6). Watch out: casting a Float64 such as 0.29 to Decimal truncates (it may become 0.28), so round first, or cast via toString.
+''',
+  '''
+Decimal and DateTime types: https://clickhouse.com/docs/sql-reference/data-types/decimal and https://clickhouse.com/docs/sql-reference/data-types/datetime
+''',
+]

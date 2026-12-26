@@ -1,0 +1,26 @@
+title = "Upserts where the latest timestamp wins"
+objective = "5.2"
+difficulty = 2
+task = '''
+`ex53.products_snapshot` holds a nightly snapshot of 10,000 products. `ex53.product_updates`
+is a feed of later changes: there are several per product, and the feed is NOT in
+chronological order. Some of its rows are stale, meaning they carry an `updated_at` older
+than what the snapshot already has for that product, and they must not overwrite it.
+
+Create the table `ex53.products` (columns product_id, name, price, updated_at, with the same
+types as in the snapshot) using the ReplacingMergeTree engine, so that for every product
+the row with the greatest `updated_at` is the one that survives, regardless of the order in
+which rows arrive. The table must be keyed by `product_id`. Then load the snapshot first and
+the updates after it, so that reading the table with `FINAL` gives exactly one current row per product.
+'''
+hints = [
+  '''
+Deduplication in this engine keeps one row per sorting key. Which row it keeps is controlled by an optional engine parameter.
+''',
+  '''
+ReplacingMergeTree(<version column>) keeps the row with the highest value of that column; without it the last inserted row wins. ORDER BY decides what counts as a duplicate. Then INSERT ... SELECT from both source tables.
+''',
+  '''
+ReplacingMergeTree: https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree
+''',
+]

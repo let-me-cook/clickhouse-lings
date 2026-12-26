@@ -1,0 +1,24 @@
+title = "Monthly report with subtotals and grand total"
+objective = "3.4"
+difficulty = 2
+task = '''
+Create a view `ex40.answer` over lings_data.nyc_taxi, grouped by pickup month and payment type,
+that also contains subtotal rows and a grand total.
+
+Columns: `month` (Date, first day of the pickup month), `payment_type` (as stored),
+`trips` (count) and `revenue` (sum of total_amount as Float64 rounded to 2 decimals).
+The view must return: one row per (month, payment_type); one subtotal row per month where
+payment_type has the type's default value 0; and one grand-total row where both month and
+payment_type have their default values (1970-01-01 and 0). Row order does not matter.
+'''
+hints = [
+  '''
+Think of it as three levels of aggregation unioned together. There is a GROUP BY modifier that builds the levels for you.
+''',
+  '''
+The subtotal levels fill the rolled-up key columns with their default values, which is exactly what the task asks for.
+''',
+  '''
+GROUP BY modifiers: https://clickhouse.com/docs/sql-reference/statements/select/group-by#rollup-modifier
+''',
+]

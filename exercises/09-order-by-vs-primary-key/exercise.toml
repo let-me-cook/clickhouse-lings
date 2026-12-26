@@ -1,0 +1,20 @@
+title = "Sorting key longer than the primary key"
+objective = "1.4"
+difficulty = 2
+task = '''
+Create a MergeTree table `ex09.listings` with the columns of `lings_data.uk_prices`,
+holding all sales from 2015-01-01 onwards. Rows must be sorted on disk by county, town,
+street and date (in that order) for good compression, but the primary index kept in memory
+should contain only county and town.
+'''
+hints = [
+  '''
+A MergeTree table can declare its sort order and its primary index separately. What must be true about the relationship between them?
+''',
+  '''
+system.tables has both `sorting_key` and `primary_key` columns, so you can check what you created.
+''',
+  '''
+PRIMARY KEY vs ORDER BY: https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree
+''',
+]

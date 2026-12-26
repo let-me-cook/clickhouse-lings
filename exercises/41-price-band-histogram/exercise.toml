@@ -1,0 +1,23 @@
+title = "Price band histogram"
+objective = "3.4"
+difficulty = 2
+task = '''
+Build a histogram of the sales dated in 2023 in lings_data.uk_prices, using price bands that are
+100,000 pounds wide, with every sale at or above 1,000,000 pounds collected in one final band.
+
+Create a view `ex41.answer` with columns `band_start` (lower bound of the band, UInt32 or
+similar; 1000000 for the final band), `label` (the lower bound in thousands followed by 'k',
+for example '0k', '100k' ... '900k'; the final band is labelled '1M+') and `sales`
+(number of sales in the band). Order by band_start.
+'''
+hints = [
+  '''
+Map each price to a band number with integer arithmetic, and make sure expensive prices don't create new bands.
+''',
+  '''
+intDiv combined with least() gives a capped band; the label can be built with multiIf or concat.
+''',
+  '''
+Arithmetic and mathematical functions: https://clickhouse.com/docs/sql-reference/functions/arithmetic-functions
+''',
+]

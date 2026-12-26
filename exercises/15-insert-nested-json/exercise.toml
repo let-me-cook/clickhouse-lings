@@ -1,0 +1,23 @@
+title = "Load newline-delimited JSON with a nested object"
+objective = "2.1"
+difficulty = 2
+task = '''
+An order service dumped 50,000 orders as newline-delimited JSON to
+`/var/lib/clickhouse/user_files/ex15/orders.jsonl`. Each object has `order_id`, a nested `customer` object with
+`id` and `country`, `total`, an ISO-8601 `created_at` such as "2024-02-03T04:05:06Z", and
+a `trace_id` you don't need.
+
+Load all orders into the existing table `ex15.orders`, taking customer_id and country from
+the nested object and storing created_at as a DateTime (UTC).
+'''
+hints = [
+  '''
+Look at what ClickHouse infers for the file: DESCRIBE file('ex15/orders.jsonl'). How is the nested object represented?
+''',
+  '''
+Named tuples let you address elements as customer.id. Use INSERT INTO ... SELECT ... FROM file(...) to reshape the rows, and a best-effort parser for the timestamps if needed.
+''',
+  '''
+JSONEachRow format and tuple element access: https://clickhouse.com/docs/interfaces/formats/JSONEachRow and https://clickhouse.com/docs/sql-reference/data-types/tuple
+''',
+]

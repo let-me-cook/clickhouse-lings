@@ -1,0 +1,29 @@
+title = "Set skipping index for a rare value"
+objective = "4.4"
+difficulty = 3
+task = '''
+`ex50.logs` holds 10 million log lines from 20 services, sorted by (service, ts). The
+error_code column is 0 for almost every row; there is a thin, steady noise of 404 and 520
+codes everywhere, and a handful of short incidents where one service suddenly emits a burst
+of 503. On-call engineers run:
+
+    SELECT count() FROM ex50.logs WHERE error_code = 503
+
+which scans the whole table. Add a skipping index of type set on error_code so that this
+query reads at most 6% of the rows, and make sure it covers the existing data. The sorting
+key must not change, and no projection is allowed.
+
+Hint from the field: someone already tried a minmax index on this column and saw no
+improvement. Part of the exercise is understanding why.
+'''
+hints = [
+  '''
+Think about what a minmax index stores per block (just the lowest and highest value) and what values are in almost every block of this table. A set index stores something different.
+''',
+  '''
+ADD INDEX ... TYPE set(N) GRANULARITY g, then MATERIALIZE INDEX. N is the maximum number of distinct values stored per index block: if a block has more, the index cannot rule it out. A smaller granularity gives finer skipping.
+''',
+  '''
+Data skipping indexes: https://clickhouse.com/docs/optimize/skipping-indexes
+''',
+]

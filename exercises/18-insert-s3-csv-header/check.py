@@ -1,0 +1,11 @@
+def check(c):
+    c.need_table("zones")
+    n = c.scalar("SELECT count() FROM ex18.zones")
+    want = c.scalar("SELECT count() FROM lings_data.taxi_zones")
+    c.expect(n > 0, "`ex18.zones` is empty.")
+    hdr = c.scalar("SELECT count() FROM ex18.zones WHERE borough = 'borough' OR zone = 'zone'")
+    c.expect(hdr == 0, "The header line was loaded as a data row.", ok="no header row in the data")
+    c.expect(n == want, f"Expected {want} zones; found {n}.", ok=f"all {want} zones loaded")
+    mine = c.scalar("SELECT sum(cityHash64(id, toString(borough), zone)) FROM ex18.zones")
+    exp = c.scalar("SELECT sum(cityHash64(id, toString(borough), zone)) FROM lings_data.taxi_zones")
+    c.expect(mine == exp, "Zone count is right but ids, boroughs or names differ from the file.", ok="values match the file")

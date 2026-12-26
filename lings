@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# clickhouse-lings runner. Usage: lings <command>  (try lings --help)
+# Resolves symlinks, so it also works when linked into ~/.local/bin.
+here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+exec python3 "$here/chlings/main.py" "$@"

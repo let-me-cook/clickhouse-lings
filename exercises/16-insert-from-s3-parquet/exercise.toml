@@ -1,0 +1,20 @@
+title = "Load a Parquet file from S3"
+objective = "2.2"
+difficulty = 1
+task = '''
+Daily cryptocurrency prices are published as a public Parquet file at
+https://learnclickhouse.s3.us-east-2.amazonaws.com/datasets/crypto_prices.parquet
+
+Load the whole file into the existing table `ex16.crypto_prices`.
+'''
+hints = [
+  '''
+A table function can read objects from S3 directly, and public buckets need no credentials.
+''',
+  '''
+INSERT INTO ex16.crypto_prices SELECT ... FROM s3('<url>'). Check the inferred column names with DESCRIBE first.
+''',
+  '''
+s3 table function: https://clickhouse.com/docs/sql-reference/table-functions/s3
+''',
+]

@@ -1,0 +1,32 @@
+title = "Monthly statistics with AggregatingMergeTree"
+objective = "4.2"
+difficulty = 3
+task = '''
+`ex45.sales` holds UK property sales since 2015. Build a monthly statistics table
+`ex45.monthly_stats` using the AggregatingMergeTree engine, with these columns:
+
+  - month: the first day of the month (a Date)
+  - sales: number of sales
+  - avg_price: average price
+  - max_price: highest price
+  - unique_postcodes: number of distinct postcode1 values
+
+Every column except `month` must hold partial aggregation state that can keep being merged
+(not a finished number). Keep the table up to date with a materialized view on
+`ex45.sales` and load the existing history into it as well.
+
+The checker reads your table in whatever way matches the column types you chose, compares
+the monthly figures with the source (an approximate distinct count within 3% is fine), and
+inserts a few test sales to see the view react (it removes them again afterwards).
+'''
+hints = [
+  '''
+Each column of an AggregatingMergeTree table stores the intermediate state of one aggregate function. What column type represents that, and which function suffix produces such a state in a SELECT?
+''',
+  '''
+AggregateFunction(avg, UInt32) and friends, filled with avgState(price) etc. Some functions (sum, max, min) can also use SimpleAggregateFunction, but avg and uniq cannot. Backfill with the same *State SELECT.
+''',
+  '''
+AggregatingMergeTree and -State/-Merge: https://clickhouse.com/docs/engines/table-engines/mergetree-family/aggregatingmergetree
+''',
+]

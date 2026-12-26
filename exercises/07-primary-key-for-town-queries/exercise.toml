@@ -1,0 +1,27 @@
+title = "Primary key for a known query pattern"
+objective = "1.4"
+difficulty = 2
+task = '''
+Analysts query UK property sales almost exclusively by town, usually narrowed to a
+date range, for example:
+
+    SELECT count(), avg(price) FROM ex07.sales_by_town
+    WHERE town = 'LIVERPOOL'
+      AND date >= '2020-01-01' AND date < '2021-01-01'
+
+Create a MergeTree table `ex07.sales_by_town` with the same columns as
+`lings_data.uk_prices`, containing all of its rows, whose primary key makes this pattern
+efficient. The checker runs a town-only query and a town + one-year query and requires
+them to read at most 3% and 0.8% of the table's rows respectively.
+'''
+hints = [
+  '''
+Rows read is driven by how many granules the primary index can skip. Which columns appear in the WHERE clause, and in which order should they go in the key?
+''',
+  '''
+`CREATE TABLE ... AS lings_data.uk_prices` copies the columns but also the old ORDER BY; you can override it with ENGINE = MergeTree ORDER BY (...) on the same statement, or write the columns out.
+''',
+  '''
+Choosing a primary key: https://clickhouse.com/docs/guides/best-practices/sparse-primary-indexes
+''',
+]

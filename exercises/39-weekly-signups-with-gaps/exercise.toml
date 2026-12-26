@@ -1,0 +1,22 @@
+title = "Weekly signups including empty weeks"
+objective = "3.4"
+difficulty = 3
+task = '''
+`ex39.signups` records customer sign-ups, but some weeks had none at all. Create a view
+`ex39.answer` with one row for EVERY week from the week starting Monday 2024-01-01 up to and
+including the week starting Monday 2024-06-24, including weeks without any sign-up.
+
+Columns: `week_start` (Date, the Monday of the week) and `signups` (number of sign-ups in
+that week; 0 for empty weeks). Order by week_start.
+'''
+hints = [
+  '''
+A plain GROUP BY only produces groups that exist in the data.
+''',
+  '''
+ORDER BY has a modifier that can generate the missing rows of a sequence, with a step. Mind that the week keys are dates.
+''',
+  '''
+ORDER BY ... WITH FILL: https://clickhouse.com/docs/sql-reference/statements/select/order-by#order-by-expr-with-fill-modifier
+''',
+]

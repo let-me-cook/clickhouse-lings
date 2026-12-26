@@ -1,0 +1,26 @@
+title = "Dictionary loaded from a URL"
+objective = "1.5"
+difficulty = 2
+task = '''
+The Bank of England publishes monthly UK mortgage rates. A copy is at
+https://learnclickhouse.s3.us-east-2.amazonaws.com/datasets/mortgage_rates.csv
+(CSV with a header; columns date, variable, fixed, bank; one row per month, dated on the
+month's last day).
+
+Create a dictionary `ex11.mortgage_rates_dict` that loads this file directly over HTTP,
+keyed by `date`, with attributes variable, fixed and bank. Then create a view
+`ex11.answer` with one row per month of 2022: `month` (first day of the month, Date),
+`sales` (number of sales that month in lings_data.uk_prices) and `variable_rate` (that
+month's variable rate, Float64, read from your dictionary). Order by month.
+'''
+hints = [
+  '''
+A key that isn't a UInt64 (here a date) needs one of the complex_key_* layouts. dictGet then takes the key as a tuple.
+''',
+  '''
+The date column holds values like '2004-02-29 00:00:00'. Declare the key with a type that parses them, and convert your lookup value to the same type (toLastDayOfMonth(...) gives the month end).
+''',
+  '''
+Dictionary sources (HTTP) and layouts: https://clickhouse.com/docs/sql-reference/dictionaries
+''',
+]

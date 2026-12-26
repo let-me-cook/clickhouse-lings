@@ -1,0 +1,26 @@
+title = "Query a table that holds aggregation states"
+objective = "4.2"
+difficulty = 2
+task = '''
+`ex46.daily_shop` is an AggregatingMergeTree table that a nightly job fills with daily
+aggregation states per shop (columns day, shop, orders, revenue, biggest, customers). Merges
+are switched off on it for this exercise, so for the same day and shop there are several
+unmerged rows, and the stored columns are aggregate states, not numbers.
+
+Create a view `ex46.answer` that returns monthly totals per shop, with exactly these
+columns: month (first day of the month, Date), shop, orders (number of orders), revenue
+(total in cents), avg_order (revenue divided by orders, rounded to 2 decimals), biggest_order
+(largest single order, in cents) and unique_customers (distinct customers in that month).
+Compute everything from `ex46.daily_shop`, not from the raw order table next to it.
+'''
+hints = [
+  '''
+Selecting a state column directly gives you binary garbage or an error. Each stored column has a matching way to finish the aggregate.
+''',
+  '''
+The -Merge combinator (countMerge, sumMerge, maxMerge, uniqExactMerge, ...) combines states while grouping; group by toStartOfMonth(day) and shop. If reusing a stored column's name as an alias (e.g. for orders) gives errors or odd results in later expressions, compute the merged values in an inner query and rename them outside.
+''',
+  '''
+Aggregate function combinators: https://clickhouse.com/docs/sql-reference/aggregate-functions/combinators
+''',
+]

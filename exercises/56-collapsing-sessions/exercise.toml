@@ -1,0 +1,24 @@
+title = "Frequent updates with CollapsingMergeTree"
+objective = "5.3"
+difficulty = 2
+task = '''
+`ex56.initial_state` holds the current state of 5,000 users' sessions (user_id, page_views,
+duration_s). `ex56.changes` holds a new state for about 2,000 of those users (at most one per user).
+
+Create `ex56.user_sessions` with the CollapsingMergeTree engine and the columns user_id (UInt32),
+page_views (UInt32), duration_s (UInt32) and a sign column of type Int8, ordered by user_id.
+Load the initial states, then apply the changes the way this engine expects state
+changes to be recorded, without using ALTER ... UPDATE. Afterwards, reading the table with
+`FINAL` must show exactly one current row per user.
+'''
+hints = [
+  '''
+Rows are never modified in place. To change a state you write a row that cancels the old state and a row with the new state.
+''',
+  '''
+A cancel row repeats the old values exactly with sign = -1; the live state has sign = 1. The cancel rows must be derived from the initial states of the users that changed (a join or IN against ex56.changes), and a cancel row must not come after its new state row.
+''',
+  '''
+CollapsingMergeTree: https://clickhouse.com/docs/engines/table-engines/mergetree-family/collapsingmergetree
+''',
+]

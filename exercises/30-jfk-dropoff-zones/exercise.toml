@@ -1,0 +1,22 @@
+title = "Where JFK trips end"
+objective = "3.1"
+difficulty = 2
+task = '''
+In lings_data.nyc_taxi, `pickup_location_id` and `dropoff_location_id` refer to the zone ids in
+lings_data.taxi_zones. Among all trips that start in the zone named 'JFK Airport', find the 10
+zones where most of them end.
+
+Create a view `ex30.answer` with columns `borough`, `zone` (the dropoff zone) and `trips`.
+Order by trips descending, then zone.
+'''
+hints = [
+  '''
+Two lookups are needed: one to find the id of the JFK zone, and one to turn dropoff ids into names.
+''',
+  '''
+You can JOIN taxi_zones to the trips on the dropoff id and filter the pickup side with a subquery on the zone name.
+''',
+  '''
+JOIN clause: https://clickhouse.com/docs/sql-reference/statements/select/join
+''',
+]

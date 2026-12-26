@@ -1,0 +1,23 @@
+title = "Busiest towns with conditional aggregates"
+objective = "3.3"
+difficulty = 2
+task = '''
+Find the 10 towns with the most sales dated in 2022 in lings_data.uk_prices (ties by town name
+ascending), and summarise each of them in one row without joining or using subqueries per
+metric.
+
+Create a view `ex37.answer` with columns `town`, `sales`, `max_price`, `detached_sales` (sales
+of type 'detached') and `avg_new_price` (average price of the sales with is_new = 1, rounded to
+a whole number). Order by sales descending, then town.
+'''
+hints = [
+  '''
+Everything can be computed in a single pass over the filtered rows.
+''',
+  '''
+Aggregate functions can take a condition: look at the -If combinator (countIf, avgIf ...).
+''',
+  '''
+Aggregate function combinators: https://clickhouse.com/docs/sql-reference/aggregate-functions/combinators
+''',
+]

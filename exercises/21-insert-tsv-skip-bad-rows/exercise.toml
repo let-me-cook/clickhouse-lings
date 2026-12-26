@@ -1,0 +1,20 @@
+title = "Load a TSV file that contains some broken rows"
+objective = "2.3"
+difficulty = 2
+task = '''
+`/var/lib/clickhouse/user_files/ex21/sales.tsv` is a tab-separated file with a header row and 100,000 sales.
+A few dozen rows are corrupt: their qty field holds text instead of a number. Load all the
+valid rows into the existing table `ex21.sales`, skipping the corrupt ones, without
+editing the file and without loading any corrupt row as zero.
+'''
+hints = [
+  '''
+If you try a plain INSERT, the error message names the problem row. ClickHouse can tolerate a limited number of unparseable rows per insert.
+''',
+  '''
+Look for the input_format_allow_errors_* settings. They apply while parsing into the target column types (for example INSERT ... FROM INFILE ... FORMAT TSVWithNames).
+''',
+  '''
+Input format settings: https://clickhouse.com/docs/operations/settings/formats#input_format_allow_errors_num
+''',
+]

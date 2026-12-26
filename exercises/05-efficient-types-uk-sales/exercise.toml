@@ -1,0 +1,29 @@
+title = "Choose efficient column types (property sales)"
+objective = "1.3"
+difficulty = 2
+task = '''
+`ex05.sales_raw` holds ~3.5 million UK property sales where every column was loaded as
+String. Create `ex05.sales` with the same column names, holding exactly the same data, but
+with efficient types:
+
+  - no Nullable columns
+  - price: the smallest unsigned integer type that fits every value
+  - date: a date type (no time component)
+  - is_new: a boolean or UInt8
+  - type and duration (a handful of values each): Enum or LowCardinality
+  - postcode1, postcode2, locality, town, district, county: LowCardinality strings
+
+Copy all rows over. The new table must take at most 90% of the compressed bytes of
+`ex05.sales_raw` (see system.parts). The sorting key is up to you.
+'''
+hints = [
+  '''
+Look at the values first: SELECT max(toUInt64(price)), uniq(town), groupUniqArray(type) FROM ex05.sales_raw tells you which type ranges are needed.
+''',
+  '''
+INSERT INTO ... SELECT converts String values into the target column types on its own for most types, including Enum (by label) and Date. The sorting key also matters for compression: putting low-cardinality columns first helps.
+''',
+  '''
+Data types (and LowCardinality): https://clickhouse.com/docs/sql-reference/data-types and https://clickhouse.com/docs/sql-reference/data-types/lowcardinality
+''',
+]

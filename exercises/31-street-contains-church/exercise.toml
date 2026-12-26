@@ -1,0 +1,22 @@
+title = "Streets named after churches"
+objective = "3.2"
+difficulty = 1
+task = '''
+Count, for each county in lings_data.uk_prices, the sales whose `street` contains the text
+CHURCH anywhere in the name, regardless of letter case (as a plain substring: a street such
+as CHURCHILL WAY counts too).
+
+Create a view `ex31.answer` with columns `county` and `sales` showing the 10 counties with the
+most such sales, highest first (ties by county name ascending).
+'''
+hints = [
+  '''
+Substring search, but the case must not matter. Streets are stored in upper case, yet make it robust anyway.
+''',
+  '''
+There are case-insensitive substring functions, as well as the ILIKE operator.
+''',
+  '''
+Functions for searching in strings: https://clickhouse.com/docs/sql-reference/functions/string-search-functions
+''',
+]

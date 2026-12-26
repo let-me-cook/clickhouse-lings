@@ -1,0 +1,22 @@
+title = "Load a CSV with a preamble, semicolons and N/A values"
+objective = "2.3"
+difficulty = 2
+task = '''
+An IoT gateway exports sensor readings to `/var/lib/clickhouse/user_files/ex20/readings.csv`. The file starts
+with three comment lines, then a header row, then 50,000 data rows. Fields are separated
+by semicolons, and missing measurements are written as `N/A`.
+
+Load all readings into the existing table `ex20.readings`. Missing measurements must be
+stored as NULL, not as 0, and the file must not be edited.
+'''
+hints = [
+  '''
+Look at the raw file first: SELECT * FROM file('ex20/readings.csv', 'LineAsString') LIMIT 6.
+''',
+  '''
+Three format settings do the work: the CSV delimiter, how many leading lines to skip, and how NULL is written in the file. They can go in a SETTINGS clause on the INSERT/SELECT.
+''',
+  '''
+CSV format settings: https://clickhouse.com/docs/interfaces/formats/CSV#format-settings
+''',
+]
