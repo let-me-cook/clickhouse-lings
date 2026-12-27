@@ -7,8 +7,8 @@ A supplier sent a product catalogue as a CSV file with a header row. It is at
 
 Create a MergeTree table `ex04.products` whose column names and column order exactly
 match the file's header, using appropriate, non-Nullable types: whole numbers as integers,
-money as a numeric type, true/false values as a boolean or UInt8, dates as a date type,
-and the product category (only a handful of distinct values) as a low-cardinality type.
+money as a decimal type (with enough decimal places that you don't lose a single cent),
+true/false values as a boolean or UInt8, dates as a date type, and the product category (only a handful of distinct values) as a low-cardinality type.
 The primary key must start with product_id. Then load every row of the file into it.
 '''
 hints = [
