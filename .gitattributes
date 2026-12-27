@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# byte-for-byte: Cloud reads these from GitHub
+data/files/** -text
