@@ -103,14 +103,42 @@ After that every command (`next`, `client`, `check`, `mock`, ...) works on your 
   `lings_data`. Storage and compute are billed by ClickHouse as usual.
 - `clickhouse-client` runs in a small client-only container (`clickhouse-lings-client`), because
   there is no native Windows client. Switching to Cloud stops the local server to free its memory.
-- "Local file" tasks put the file in that client container. A Cloud server can't read it with
-  `file()`, so load it with `FROM INFILE`. `lings local` opens clickhouse-local, where `file()`
-  does work, to look at the file.
+- Most file exercises (04, 19, 20, 21, 23) give a link on Cloud: the files are in `data/files/` in this
+  repo, and the service reads them with `url()`. A fork can point `LINGS_FILES_URL` at its own copy.
+- Exercises 13-15 are about loading a *local* file, so there the file is on your side and you send it with
+  `FROM INFILE`. `lings client` starts in the files folder, so short paths like `ex13/customers.csv` work.
+  `lings local` opens clickhouse-local, where `file()` works, to look at the file.
 - Passed exercises count on both servers, but the databases are separate: the first `lings next` or
   `lings show` on the other server sets the exercise up there.
 - The password is stored in plain text in `.lings/cloud.json` (git-ignored) and inside the client
   container. `lings cloud logout` removes both.
 - If the connection fails, check the service's IP access list and that port 9440 isn't blocked.
+
+#### Log in with a Cloud API key
+
+```bash
+lings cloud login --api-key-file ~/path/to/key.txt     # lines ending in API_KEY=... and API_SECRET=...
+```
+
+Instead of asking for a password, this finds the service (`--service NAME` if there are several), **sets a new
+password for its `default` user**, and sets its idle timeout to 60 minutes. After that `lings down` stops the
+service, so no compute is billed, and `lings up` or any other command that needs it starts it again. Only the
+key file's location is saved, so keep the file where it is.
+
+#### macOS (no container)
+
+On a Mac, `lings` works with ClickHouse Cloud only and uses the native `clickhouse` program, not a container:
+
+```bash
+brew install --cask clickhouse
+uv tool install --python 3.12 -e .     # or pip install -e . with Python 3.11+
+lings cloud login
+lings setup
+```
+
+The files for exercises 13-15 are in `.lings/user_files/`. The password is
+in `.lings/cloud.json` and `.lings/client.xml` (both git-ignored, readable only by you); `lings cloud logout`
+removes both. `LINGS_ENGINE=docker` selects the container setup instead.
 
 ### Mock exam
 
@@ -181,6 +209,7 @@ Total: 57 exercises.
 chlings/                 runner (main.py), container control (engine.py), clickhouse-client
                          wrapper (ch.py), checker helpers, dataset loader
 config/                  server + user profile overrides (mounted read-only into the container)
+data/files/              exercise files that Cloud services read by URL
 data/snapshot/           optional local copy of lings_data (DDL + Native/zstd), mounted at /snapshot
 exercises/NN-slug/       exercise.toml (task + hints), setup.sql, check.py
 solutions/NN-slug/       solution.sql (+ expected.sql, solution.cloud.sql)   <- spoilers

@@ -19,4 +19,3 @@ INSERT INTO ex19.trips (col list) SELECT ... FROM file(...): the SELECT order mu
 Parquet format: https://clickhouse.com/docs/interfaces/formats/Parquet
 ''',
 ]
-cloud_note = "clickhouse-client fails with NO_SUCH_COLUMN_IN_TABLE when FROM INFILE and input() are combined with a column list after the table name. Leave the list out and return the columns in table order."

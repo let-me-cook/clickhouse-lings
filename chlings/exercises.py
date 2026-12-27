@@ -15,6 +15,24 @@ EX_DIR = ROOT / "exercises"
 SOL_DIR = ROOT / "solutions"
 
 
+_IN_CONTAINER = re.compile(r"\b(?:inside|in)\s+the\s+(?:server\s+)?container(?:\s+where\s+clickhouse-client\s+runs)?\b")
+
+
+_FILE_PATH = re.compile(re.escape(engine.CONTAINER_FILES) + r"/(ex\d\d/[\w.]+)")
+_READABLE_AS = re.compile(r"readable\s+as\s+`url\([^`]*`")
+
+
+def localize(text: str) -> str:
+    """Point exercise texts and solutions at where the files are for this target."""
+    if engine.NATIVE:
+        text = _IN_CONTAINER.sub("on this machine", text)
+    if not engine.CLOUD:
+        return text
+    # Files that are online become a URL; for the others `lings client` starts in their folder.
+    text = _FILE_PATH.sub(lambda m: engine.public_url(m[1]) or m[1], text)
+    return _READABLE_AS.sub("readable with the `url()` table function", engine.use_public_files(text))
+
+
 @dataclass
 class Exercise:
     id: str
@@ -47,16 +65,31 @@ class Exercise:
     def cloud_notes(self) -> list[str]:
         """What to know when solving this exercise on ClickHouse Cloud."""
         out = [self.cloud_note] if self.cloud_note else []
-        setup = self.path / "setup.sql"
-        if setup.exists() and re.search(r"FUNCTION file\(", setup.read_text(encoding="utf-8")):
-            out.append("the file is on the client side, in the container that `lings client` runs in, at the "
-                       "path given above. The Cloud server can't open it, so file() fails in `lings client`. "
-                       "To look at the file, use file() in `lings local`.")
+        if self.files_online:
+            out.append("the file is online, so your service can read it directly with the url() table function. "
+                       "You can do everything in `lings client` or the SQL console.")
+        elif self.files:
+            side = f"in {engine.USER_FILES}" if engine.NATIVE else "in the container that `lings client` runs in"
+            out.append(f"this exercise is about sending a file from your side to the server. The file is {side}. "
+                       "`lings client` starts in that folder, so the short path above works as it is. The server "
+                       "can't open the file, so file() only works in `lings local`, to look at it.")
         return out
 
-    def hint(self, i: int, cloud: bool) -> str:
+    @property
+    def files(self) -> list[str]:
+        """Exercise files that setup.sql writes, such as 'ex13/customers.csv'."""
+        setup = self.path / "setup.sql"
+        return re.findall(r"FUNCTION file\('([^']+)'", setup.read_text(encoding="utf-8")) if setup.exists() else []
+
+    @property
+    def files_online(self) -> bool:
+        return bool(self.files) and all(engine.public_url(f) for f in self.files)
+
+    def hint(self, i: int) -> str:
         h = self.hints[i]
-        if cloud and "file(" in h and "http" not in h:
+        if self.files_online:
+            return re.sub(r"\bfile\(", "url(", h).replace("/table-functions/file", "/table-functions/url")
+        if engine.CLOUD and "file(" in h and "http" not in h:
             h += ("\n\nOn Cloud, use file() only to explore, in `lings local`. To load, let clickhouse-client send "
                   "the file (FROM INFILE); the input() table function can reshape rows on the way in.")
         return h
@@ -89,7 +122,7 @@ class Exercise:
         """Run the reference solution (used only by tools/verify.py; output is discarded)."""
         cloud = self.solution_dir / "solution.cloud.sql"
         p = cloud if engine.CLOUD and cloud.exists() else self.solution_dir / "solution.sql"
-        ch.run(p.read_text(encoding="utf-8"), timeout=3600)
+        ch.run(localize(p.read_text(encoding="utf-8")), timeout=3600)
 
 
 def load_all() -> list[Exercise]:
@@ -101,8 +134,8 @@ def load_all() -> list[Exercise]:
         out.append(Exercise(
             id=ex_id, slug=slug, title=meta["title"], objective=meta["objective"],
             difficulty=int(meta.get("difficulty", 1)), db=db,
-            databases=meta.get("databases", [db]), task=meta["task"].strip(),
-            hints=[h.strip() for h in meta.get("hints", [])], path=d,
+            databases=meta.get("databases", [db]), task=localize(meta["task"].strip()),
+            hints=[localize(h.strip()) for h in meta.get("hints", [])], path=d,
             points=int(meta.get("points", meta.get("difficulty", 1))), tags=meta.get("tags", []),
             cloud_note=meta.get("cloud_note", "").strip(),
         ))

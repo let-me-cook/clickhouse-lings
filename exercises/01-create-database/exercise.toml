@@ -19,4 +19,4 @@ You can verify your work in system.databases, which has `engine` and `comment` c
 CREATE DATABASE syntax: https://clickhouse.com/docs/sql-reference/statements/create/database
 ''',
 ]
-cloud_note = "Cloud replaces the database engine with its own (system.databases shows Shared). That is accepted."
+cloud_note = "Cloud always uses its own database engine (system.databases shows Shared) and rejects ENGINE = Atomic, so don't name an engine. Shared is accepted."

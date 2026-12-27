@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from chlings import ch, datasets, engine  # noqa: E402
+from chlings import ch, cloudapi, datasets, engine  # noqa: E402
 from chlings.exercises import ROOT, Exercise, find, load_all  # noqa: E402
 from chlings.objectives import GROUPS, OBJECTIVES  # noqa: E402
 
@@ -185,6 +185,9 @@ def need_server() -> None:
     if engine.CLOUD:
         print(red("ClickHouse Cloud is not reachable.") + " Fix the connection with " + bold("lings cloud login")
               + " or go back to the local server with " + bold("lings cloud off") + ".")
+        sys.exit(2)
+    if engine.NATIVE:
+        print(red("Not connected.") + " " + engine.NO_LOCAL_SERVER)
         sys.exit(2)
     print(red("ClickHouse is not reachable.") + " Start it with " + bold("lings up")
           + " (first time: " + bold("lings setup") + ").")
@@ -377,7 +380,7 @@ def cmd_hint(args, exs, st):
     for i in range(upto):
         tag = bold(f"Hint {i + 1}/{len(ex.hints)}:") if i == upto - 1 else dim(f"Hint {i + 1}/{len(ex.hints)}:")
         label = f"Hint {i + 1}/{len(ex.hints)}: "
-        print(labelled(label, tag + " ", ex.hint(i, bool(engine.CLOUD)), "  "))
+        print(labelled(label, tag + " ", ex.hint(i), "  "))
     es["hints"] = max(shown, upto)
     save_state(st)
     if upto < len(ex.hints):
@@ -387,7 +390,9 @@ def cmd_hint(args, exs, st):
 def cmd_client(args, exs, st):
     # --multiline: Enter adds a new line; a query runs when a line ends with ';'.
     need_server()
-    cmd = engine.CLI + ["exec", "-it", engine.CONTAINER] + engine.client_cmd() + ["--multiline"]
+    if engine.NATIVE:
+        os.chdir(engine.USER_FILES)
+    cmd = engine.client_cmd(tty=True) + ["--multiline"]
     if args.database:
         cmd += ["--database", args.database]
     run_interactive(cmd)
@@ -396,8 +401,9 @@ def cmd_client(args, exs, st):
 def cmd_local(args, exs, st):
     # clickhouse-local: reads the exercise files directly, without any server.
     need_server()
-    run_interactive(engine.CLI + ["exec", "-it", "-w", engine.USER_FILES, engine.CONTAINER,
-                                  "clickhouse-local", "--multiline"])
+    if engine.NATIVE:
+        os.chdir(engine.USER_FILES)
+    run_interactive(engine.tool_cmd("clickhouse-local", tty=True, workdir=engine.USER_FILES) + ["--multiline"])
 
 
 def run_interactive(cmd: list[str]) -> None:
@@ -416,7 +422,27 @@ def where() -> str:
     return f"  ({engine.NAME} container '{engine.CONTAINER}')"
 
 
+def cloud_login_api(args) -> dict:
+    """Set everything up with a Cloud API key: find the service and give `default` a new password."""
+    conn = cloudapi.find_service(args.api_key_file, args.service)
+    print(f"Service: {bold(conn['service'])}" + dim(f"  ({conn['host']})"))
+    print(dim("Setting a new password for the `default` user ..."))
+    conn.update(enabled=False, password=cloudapi.new_password())
+    engine.save_cloud(conn)             # first, so that the new password can't get lost
+    cloudapi.set_password(conn["api"], conn["password"])
+    engine.PASSWORD_CHANGED = now()
+    cloudapi.set_idle(conn["api"])
+    print(dim(f"The service goes idle after {cloudapi.IDLE_MINUTES} minutes without queries."))
+    return {**conn, "enabled": True}
+
+
 def cloud_login(args) -> dict:
+    if args.api_key_file:
+        try:
+            return cloud_login_api(args)
+        except cloudapi.CloudAPIError as e:
+            print(red(str(e)))
+            sys.exit(1)
     print(wrap("In the Cloud console, open your service, click Connect and pick the native client: it shows the "
                "host, user and password. Use a practice service: lings creates and drops databases named "
                "exNN there, plus lings_data."))
@@ -454,7 +480,8 @@ def cmd_cloud(args, exs, st):
         previous = engine.CLOUD
         engine.set_target(conn)
         if not engine.up(log=lambda m: print(dim(m))):
-            print(red("Could not connect; nothing was changed."))
+            print(red("Could not connect.") + (" The login is saved; retry with " + bold("lings cloud on") + "."
+                                               if conn.get("api") else " Nothing was changed."))
             if previous:                            # put the working connection back
                 engine.set_target(previous)
                 engine.write_client_config()
@@ -472,12 +499,15 @@ def cmd_cloud(args, exs, st):
         if engine.state(engine.CLIENT_CONTAINER) == "running":
             engine.down(container=engine.CLIENT_CONTAINER)
         engine.set_target(None)
-        print(green("Using the local ClickHouse again.") + dim(" It starts with the next command."))
+        if engine.NATIVE:
+            print(green("Cloud connection turned off.") + dim(" `lings cloud on` turns it back on."))
+        else:
+            print(green("Using the local ClickHouse again.") + dim(" It starts with the next command."))
     elif sub == "logout":
         engine.forget_client()
         engine.CLOUD_FILE.unlink(missing_ok=True)
         engine.set_target(None)
-        print(green("Cloud connection and password removed.") + " Using the local ClickHouse."
+        print(green("Cloud connection and password removed.") + ("" if engine.NATIVE else " Using the local ClickHouse.")
               + dim(" Databases in your Cloud service are untouched."))
 
 
@@ -495,8 +525,21 @@ def cmd_up(args, exs, st):
 
 
 def cmd_down(args, exs, st):
-    if engine.CLOUD:
-        if engine.down():
+    if engine.CLOUD and engine.CLOUD.get("api"):
+        if not engine.NATIVE:
+            engine.down()
+        print(dim("Stopping the Cloud service ..."), flush=True)
+        try:
+            s = cloudapi.stop(engine.CLOUD["api"])
+        except cloudapi.CloudAPIError as e:
+            print(red(str(e)))
+            sys.exit(1)
+        if s not in ("stopping", "stopped"):
+            print(yellow(f"The Cloud service is still '{s}'; check it in the Cloud console."))
+            sys.exit(1)
+        print(green("Cloud service stopped." if s == "stopped" else "Cloud service is shutting down.") + dim(" Data is kept; `lings up` (or any command) starts it again."))
+    elif engine.CLOUD:
+        if engine.down() and not engine.NATIVE:
             print(green("Client container stopped.") + dim(" Your Cloud service idles by itself, per its settings."))
     elif engine.down():
         print(green("ClickHouse stopped.") + dim(" Data is kept; `lings up` (or any command) starts it again."))
@@ -712,6 +755,9 @@ def main(argv=None):
     cd.add_argument("action", nargs="?", choices=["login", "on", "off", "logout", "status"])
     cd.add_argument("--host", help="e.g. abc123.eu-central-1.aws.clickhouse.cloud")
     cd.add_argument("--user")
+    cd.add_argument("--api-key-file", help="log in with a Cloud API key: sets a new password for `default`, and "
+                                           "lets `lings up` / `lings down` start and stop the service")
+    cd.add_argument("--service", help="service name or id, if the API key can see more than one")
     cd.add_argument("--port", type=int, default=9440, help="secure native port (default 9440)")
     upp = sp.add_parser("up", help="start ClickHouse (creates the container the first time)")
     upp.add_argument("--recreate", action="store_true",

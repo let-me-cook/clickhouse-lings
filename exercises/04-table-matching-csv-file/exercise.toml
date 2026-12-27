@@ -3,8 +3,7 @@ objective = "1.2"
 difficulty = 2
 task = '''
 A supplier sent a product catalogue as a CSV file with a header row. It is at
-`/var/lib/clickhouse/user_files/ex04/products.csv` inside the server container (the
-`file()` table function can read it as `file('ex04/products.csv')`).
+`/var/lib/clickhouse/user_files/ex04/products.csv` (readable as `file('ex04/products.csv')`).
 
 Create a MergeTree table `ex04.products` whose column names and column order exactly
 match the file's header, using appropriate, non-Nullable types: whole numbers as integers,

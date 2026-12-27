@@ -7,6 +7,7 @@ needed on the host. See engine.py for which CLI is used.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 
@@ -34,7 +35,7 @@ class CHError(Exception):
 
 
 def _base_cmd(database: str | None, settings: dict | None) -> list[str]:
-    cmd = engine.CLI + ["exec", "-i", engine.CONTAINER] + engine.client_cmd()
+    cmd = engine.client_cmd()
     if engine.CLOUD:
         # Each call is a new connection and may land on another replica: never read stale data.
         cmd.append("--select_sequential_consistency=1")
@@ -47,28 +48,31 @@ def _base_cmd(database: str | None, settings: dict | None) -> list[str]:
 
 def _local_cmd(settings: dict | None) -> list[str]:
     """clickhouse-local next to the exercise files, so file('exNN/...') works without a server."""
-    return (engine.CLI + ["exec", "-i", "-w", engine.USER_FILES, engine.CONTAINER, "clickhouse-local"]
+    return (engine.tool_cmd("clickhouse-local", workdir=engine.USER_FILES)
             + [f"--{k}={v}" for k, v in (settings or {}).items()])
 
 
 def run(sql: str, *, database: str | None = None, settings: dict | None = None,
         timeout: float | None = 1800) -> str:
     """Run one or more statements (sent on stdin) and return stdout."""
+    sql = engine.use_public_files(sql)
+    cwd = engine.USER_FILES if engine.NATIVE and os.path.isdir(engine.USER_FILES) else None
     if engine.CLOUD and _EX_FILE.search(sql):
         cmd = _local_cmd(settings) + ["--multiquery"]
     else:
         cmd = _base_cmd(database, settings) + ["--multiquery"]
     try:
         p = subprocess.run(cmd, input=sql, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=timeout)
+                           encoding="utf-8", errors="replace", timeout=timeout, cwd=cwd)
     except subprocess.TimeoutExpired as e:
         raise CHError(f"timed out after {timeout}s", sql) from e
     except FileNotFoundError as e:
-        raise CHError(f"`{engine.CLI[0]}` not found on PATH. Install WSL Containers with `wsl --update`.", sql) from e
+        fix = "brew install --cask clickhouse" if engine.NATIVE else "wsl --update"
+        raise CHError(f"`{engine.CLI[0]}` not found on PATH. Install it with `{fix}`.", sql) from e
     if p.returncode != 0:
         err = p.stderr.strip() or p.stdout.strip()
         low = err.lower()
-        if ("no such container" in low or "is not running" in low or "not_running" in low
+        if not engine.NATIVE and ("no such container" in low or "is not running" in low or "not_running" in low
                 or "not found" in low and engine.CONTAINER in err):
             err = f"ClickHouse container '{engine.CONTAINER}' is not running. Start it with: lings up"
         raise CHError(err, sql)
@@ -101,10 +105,12 @@ def run_setup(sql: str, timeout: float = 3600) -> None:
         if not stmt:
             continue
         f, stop = _FILE_INSERT.search(stmt), _STOP_MERGES.search(stmt)
+        if f and engine.public_url(f["path"]):
+            continue                      # already online; nothing to write
         if f:
             flush()
             path = f"{engine.USER_FILES}/{f['path']}"
-            engine._cli("exec", engine.CONTAINER, "mkdir", "-p", path.rsplit("/", 1)[0])
+            engine.make_dir(path.rsplit("/", 1)[0])
             if "lings_data." in stmt:     # the rows come from the server; the client writes the file
                 stmt = f"{f['body']}\nINTO OUTFILE '{path}' TRUNCATE FORMAT {f['fmt']}"
             run(stmt, timeout=timeout)
